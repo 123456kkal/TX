@@ -5,8 +5,16 @@ on:
     branches:
       - main
     paths:
-      - 'TextureEditor-Source.zip'
+      - 'TextureEditor-Source-v4.zip'
       - '.github/workflows/build-apk.yml'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'TextureEditor-Source-v4.zip'
+      - '.github/workflows/build-apk.yml'
+
   workflow_dispatch:
 
 permissions:
@@ -29,18 +37,16 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          packages: ''
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager --licenses
+          yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract source project
         run: |
           mkdir -p project
-          unzip -q TextureEditor-Source.zip -d project
+          unzip -q TextureEditor-Source-v4.zip -d project
 
           PROJECT_DIR=$(find project -type f -name settings.gradle.kts -print -quit | xargs -r dirname)
 
@@ -74,14 +80,9 @@ jobs:
 
           echo "APK: $APK"
           ls -lh "$APK"
-
-          echo "Checking ZIP integrity..."
           unzip -t "$APK"
-
-          echo "Checking APK signature..."
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
 
-          echo "APK verification passed."
           echo "APK_PATH=$APK" >> "$GITHUB_ENV"
 
       - name: Upload verified APK
