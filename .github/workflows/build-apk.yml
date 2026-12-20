@@ -4,14 +4,16 @@
 
       - name: Verify APK integrity
         run: |
-          APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+          APK=$(find "$PROJECT_DIR" -type f \
+            -path '*/build/outputs/apk/debug/*.apk' \
+            -name '*.apk' -print -quit)
 
-          if [ ! -f "$APK" ]; then
+          if [ -z "$APK" ]; then
             echo "ERROR: APK not found"
             exit 1
           fi
 
-          echo "APK size:"
+          echo "APK found: $APK"
           ls -lh "$APK"
 
           echo "Checking ZIP integrity..."
@@ -21,11 +23,12 @@
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
 
           echo "APK verification passed."
+          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
 
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
           name: TextureEditor-debug-apk
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.APK_PATH }}
           if-no-files-found: error
           retention-days: 14
