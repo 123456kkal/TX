@@ -5,14 +5,14 @@ on:
     branches:
       - main
     paths:
-      - 'TextureEditor-Source-v4.zip'
+      - 'TextureEditor-Source.zip'
       - '.github/workflows/build-apk.yml'
 
   pull_request:
     branches:
       - main
     paths:
-      - 'TextureEditor-Source-v4.zip'
+      - 'TextureEditor-Source.zip'
       - '.github/workflows/build-apk.yml'
 
   workflow_dispatch:
