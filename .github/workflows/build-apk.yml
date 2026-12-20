@@ -1,6 +1,65 @@
-- name: Build debug APK
+name: Build Texture Editor APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'TextureEditor-Source.zip'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Install Android SDK packages
         run: |
-          gradle -p "$PROJECT_DIR" clean assembleDebug --no-daemon
+          sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract source project
+        run: |
+          mkdir -p project
+          unzip -q TextureEditor-Source.zip -d project
+
+          PROJECT_DIR=$(find project -type f -name settings.gradle.kts -print -quit | xargs -r dirname)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: Cannot find settings.gradle.kts"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Found project: $PROJECT_DIR"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build debug APK
+        run: |
+          gradle -p "$PROJECT_DIR" clean assembleDebug --no-daemon --stacktrace
 
       - name: Verify APK integrity
         run: |
@@ -13,7 +72,7 @@
             exit 1
           fi
 
-          echo "APK found: $APK"
+          echo "APK: $APK"
           ls -lh "$APK"
 
           echo "Checking ZIP integrity..."
