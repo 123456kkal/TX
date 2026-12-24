@@ -27,6 +27,24 @@ jobs:
           packages: platform-tools
       - name: Install Android SDK and NDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Build static libffi for Android ARM64
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config
+          git clone --depth 1 --branch v3.4.7 https://github.com/libffi/libffi.git "$RUNNER_TEMP/libffi"
+          cd "$RUNNER_TEMP/libffi"
+          ./autogen.sh
+          mkdir build
+          cd build
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          ../configure --host=aarch64-linux-android --disable-shared --enable-static --disable-docs \
+            CC="$BIN/aarch64-linux-android26-clang" \
+            CCAS="$BIN/aarch64-linux-android26-clang" \
+            CFLAGS="-O2 -fPIC"
+          make -j2
+          test -f .libs/libffi.a
+          echo "NATIVECRAFT_FFI_LIB=$PWD/.libs/libffi.a" >> "$GITHUB_ENV"
       - name: Patch SDL Android hidden-context window support
         run: python patches/patch_sdl_android.py external/SDL
       - name: Build ARM64 debug APK
@@ -37,6 +55,9 @@ jobs:
           unzip -l "$APK" | grep 'lib/arm64-v8a/libgl_gles.so'
           unzip -l "$APK" | grep 'lib/arm64-v8a/libSDL3.so'
           unzip -l "$APK" | grep 'lib/arm64-v8a/liblwjgl.so'
+          unzip -l "$APK" | grep 'lib/arm64-v8a/liblwjgl_stb.so'
+          unzip -l "$APK" | grep 'lib/arm64-v8a/liblwjgl_opengl.so'
+          unzip -l "$APK" | grep 'lib/arm64-v8a/liblwjgl_vma.so'
           unzip -l "$APK" | grep 'lib/arm64-v8a/libnativecraft_game.so'
       - uses: actions/upload-artifact@v4
         with:
