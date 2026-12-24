@@ -15,7 +15,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         status = TextView(this).apply {
-            text = "正在检测原生 OpenGL ES 3.2…"
+            text = "正在检测原生 OpenGL ES 3.2 和 LWJGL…"
             textSize = 16f
             setPadding(24, 18, 24, 18)
         }
@@ -35,6 +35,14 @@ class MainActivity : Activity() {
             addView(surface, LinearLayout.LayoutParams(-1, 0, 1f))
         }
         setContentView(root)
+        Thread {
+            val result = runCatching { LwjglNativeSmoke.verify(this) }
+                .fold(
+                    onSuccess = { it },
+                    onFailure = { "LWJGL native test FAILED\n${it.javaClass.simpleName}: ${it.message}" }
+                )
+            runOnUiThread { status.text = status.text.toString() + "\n\n" + result }
+        }.start()
     }
 
     override fun onResume() { super.onResume(); surface.onResume() }
