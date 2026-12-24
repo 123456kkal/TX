@@ -11,7 +11,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "0.4.0-lwjgl-modules"
+        versionName = "0.4.1-lwjgl-smoke"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     externalNativeBuild {
@@ -33,4 +33,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+}
+
+dependencies {
+    implementation("org.lwjgl:lwjgl:3.4.3")
+    implementation("org.lwjgl:lwjgl-sdl:3.4.3")
+    implementation("org.lwjgl:lwjgl-opengl:3.4.3")
+    implementation("org.lwjgl:lwjgl-stb:3.4.3")
+    implementation("org.lwjgl:lwjgl-vma:3.4.3")
 }
