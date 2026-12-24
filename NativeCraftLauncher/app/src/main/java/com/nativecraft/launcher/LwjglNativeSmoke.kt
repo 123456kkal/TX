@@ -8,9 +8,13 @@ object LwjglNativeSmoke {
     fun verify(context: Context): String {
         val nativeDir = context.applicationInfo.nativeLibraryDir
         System.setProperty("org.lwjgl.librarypath", nativeDir)
-        val modules = listOf("lwjgl", "lwjgl_opengl", "lwjgl_stb", "lwjgl_vma")
-        for (module in modules) {
-            System.load("$nativeDir/lib$module.so")
+        val libraries = listOf(
+            "SDL3",
+            "lwjgl", "lwjgl_opengl", "lwjgl_stb", "lwjgl_vma", "lwjgl_spng",
+            "freetype", "openal", "shaderc", "spirv-cross"
+        )
+        for (library in libraries) {
+            System.load("$nativeDir/lib$library.so")
         }
         val memory = MemoryUtil.memAlloc(64)
         try {
@@ -20,6 +24,6 @@ object LwjglNativeSmoke {
         } finally {
             MemoryUtil.memFree(memory)
         }
-        return "LWJGL 3.4.3 JNI OK\nLoaded: ${modules.joinToString()}\nMemoryUtil allocate/free passed"
+        return "LWJGL 3.4.3 JNI OK\nLoaded: ${libraries.joinToString()}\nMemoryUtil allocate/free passed"
     }
 }
