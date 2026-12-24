@@ -1,5 +1,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3/SDL_system.h>
+#include <jni.h>
+#include <stdint.h>
 #include <android/log.h>
 #include <dlfcn.h>
 #include <stdio.h>
@@ -10,6 +13,66 @@
 #define TAG "NativeCraftSDL"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
+
+/* LWJGL's FunctionProvider delegates every GL lookup to SDL, guaranteeing that
+ * LWJGL and SDL use the exact same GL library and current context. */
+JNIEXPORT jlong JNICALL
+Java_com_nativecraft_launcher_LwjglGlesProbe_nativeGetProcAddress(
+        JNIEnv *env, jclass clazz, jobject function_name) {
+    (void) clazz;
+    const char *name = (const char *)(*env)->GetDirectBufferAddress(env, function_name);
+    if (name == NULL) return 0;
+    return (jlong)(uintptr_t)SDL_GL_GetProcAddress(name);
+}
+
+static bool run_lwjgl_gl_probe(void) {
+    JNIEnv *env = (JNIEnv *)SDL_GetAndroidJNIEnv();
+    jobject activity = (jobject)SDL_GetAndroidActivity();
+    if (env == NULL || activity == NULL) {
+        LOGE("Cannot obtain Android JNI environment/activity for LWJGL probe");
+        return false;
+    }
+
+    jclass activity_class = (*env)->GetObjectClass(env, activity);
+    jmethodID get_loader = (*env)->GetMethodID(
+        env, activity_class, "getClassLoader", "()Ljava/lang/ClassLoader;");
+    jobject loader = get_loader ? (*env)->CallObjectMethod(env, activity, get_loader) : NULL;
+    jclass loader_class = (*env)->FindClass(env, "java/lang/ClassLoader");
+    jmethodID load_class = loader_class ? (*env)->GetMethodID(
+        env, loader_class, "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;") : NULL;
+    jstring class_name = (*env)->NewStringUTF(env, "com.nativecraft.launcher.LwjglGlesProbe");
+    jclass probe_class = (loader && load_class && class_name)
+        ? (jclass)(*env)->CallObjectMethod(env, loader, load_class, class_name) : NULL;
+
+    bool ok = false;
+    if (!(*env)->ExceptionCheck(env) && probe_class != NULL) {
+        jmethodID run = (*env)->GetStaticMethodID(
+            env, probe_class, "runOnCurrentContext", "()Ljava/lang/String;");
+        jstring result = run ? (jstring)(*env)->CallStaticObjectMethod(env, probe_class, run) : NULL;
+        if (!(*env)->ExceptionCheck(env) && result != NULL) {
+            const char *message = (*env)->GetStringUTFChars(env, result, NULL);
+            if (message != NULL) {
+                LOGI("LWJGL GLES probe: %s", message);
+                ok = true;
+                (*env)->ReleaseStringUTFChars(env, result, message);
+            }
+            (*env)->DeleteLocalRef(env, result);
+        }
+    }
+    if ((*env)->ExceptionCheck(env)) {
+        LOGE("LWJGL GLES Java probe threw an exception");
+        (*env)->ExceptionDescribe(env);
+        (*env)->ExceptionClear(env);
+    }
+
+    if (class_name) (*env)->DeleteLocalRef(env, class_name);
+    if (probe_class) (*env)->DeleteLocalRef(env, probe_class);
+    if (loader_class) (*env)->DeleteLocalRef(env, loader_class);
+    if (loader) (*env)->DeleteLocalRef(env, loader);
+    if (activity_class) (*env)->DeleteLocalRef(env, activity_class);
+    (*env)->DeleteLocalRef(env, activity);
+    return ok;
+}
 
 typedef const unsigned char *(*gl_get_string_fn)(unsigned int);
 typedef void (*gl_viewport_fn)(int, int, int, int);
@@ -79,6 +142,10 @@ int SDL_main(int argc, char **argv) {
         SDL_DestroyWindow(window);
         SDL_Quit();
         return 14;
+    }
+
+    if (!run_lwjgl_gl_probe()) {
+        LOGE("LWJGL GLES capability initialization failed; raw SDL GL probe will continue for diagnostics");
     }
 
     gl_get_string_fn get_string = (gl_get_string_fn)SDL_GL_GetProcAddress("glGetString");
