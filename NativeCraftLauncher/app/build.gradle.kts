@@ -19,6 +19,11 @@ android {
     }
     buildTypes { release { isMinifyEnabled = false } }
     packaging { jniLibs { useLegacyPackaging = true } }
+    sourceSets {
+        getByName("main") {
+            java.srcDir("../external/SDL/android-project/app/src/main/java")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
