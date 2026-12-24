@@ -35,11 +35,6 @@ target_compile_options(gl_gles PRIVATE -O2 -fno-strict-aliasing -fPIC -Wall -Wex
 target_link_libraries(gl_gles PRIVATE dl log m)
 set_target_properties(gl_gles PROPERTIES OUTPUT_NAME "gl_gles" C_VISIBILITY_PRESET default)
 
-add_library(nativecraft_probe SHARED nativecraft_probe.c)
-target_compile_features(nativecraft_probe PRIVATE c_std_11)
-target_compile_options(nativecraft_probe PRIVATE -O2 -Wall -Wextra)
-target_link_libraries(nativecraft_probe PRIVATE dl log)
-
 add_library(nativecraft_game SHARED nativecraft_game.c)
 target_compile_features(nativecraft_game PRIVATE c_std_11)
 target_compile_options(nativecraft_game PRIVATE -O2 -Wall -Wextra)
