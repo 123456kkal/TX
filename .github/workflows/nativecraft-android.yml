@@ -26,10 +26,14 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
       - name: Build ARM64 debug APK
         run: gradle :app:assembleDebug --stacktrace
-      - name: Verify native backend is packaged
+      - name: Verify native libraries are packaged
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
-          unzip -l "$APK" | grep 'lib/arm64-v8a/libgl_gles.so'\n      - uses: actions/upload-artifact@v4
+          unzip -l "$APK" | grep 'lib/arm64-v8a/libgl_gles.so'
+          unzip -l "$APK" | grep 'lib/arm64-v8a/libSDL3.so'
+          unzip -l "$APK" | grep 'lib/arm64-v8a/liblwjgl.so'
+          unzip -l "$APK" | grep 'lib/arm64-v8a/libnativecraft_game.so'
+      - uses: actions/upload-artifact@v4
         with:
           name: NativeCraftLauncher-arm64-debug
           path: NativeCraftLauncher/app/build/outputs/apk/debug/app-debug.apk
