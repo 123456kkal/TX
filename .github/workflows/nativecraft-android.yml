@@ -32,9 +32,9 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
       - name: Build static libffi for Android ARM64
         run: |
-          curl -L --fail --retry 3 https://github.com/libffi/libffi/releases/download/v3.4.7/libffi-3.4.7.tar.gz -o "$RUNNER_TEMP/libffi.tar.gz"
+          curl -L --fail --retry 3 https://github.com/libffi/libffi/releases/download/v3.8.0/libffi-3.8.0.tar.gz -o "$RUNNER_TEMP/libffi.tar.gz"
           tar -xzf "$RUNNER_TEMP/libffi.tar.gz" -C "$RUNNER_TEMP"
-          cd "$RUNNER_TEMP/libffi-3.4.7"
+          cd "$RUNNER_TEMP/libffi-3.8.0"
           mkdir build
           cd build
           NDK="$ANDROID_HOME/ndk/27.2.12479018"
