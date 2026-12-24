@@ -45,3 +45,31 @@ target_compile_features(nativecraft_game PRIVATE c_std_11)
 target_compile_options(nativecraft_game PRIVATE -O2 -Wall -Wextra)
 target_link_libraries(nativecraft_game PRIVATE SDL3::SDL3-shared dl log android)
 set_target_properties(nativecraft_game PROPERTIES OUTPUT_NAME "nativecraft_game")
+
+# LWJGL 3.4.3 core JNI bridge. Java-side LWJGL modules are supplied by the
+# official Minecraft 26.3 version manifest; this is the Android ARM64 native core.
+set(LWJGL_CORE ${CMAKE_CURRENT_SOURCE_DIR}/../../../../external/lwjgl3/modules/lwjgl/core)
+add_library(lwjgl SHARED
+    ${LWJGL_CORE}/src/main/c/common_tools.c
+    ${LWJGL_CORE}/src/main/c/org_lwjgl_system_MemoryUtil.c
+    ${LWJGL_CORE}/src/main/c/org_lwjgl_system_SharedLibraryUtil.c
+    ${LWJGL_CORE}/src/main/c/org_lwjgl_system_ThreadLocalUtil.c
+    ${LWJGL_CORE}/src/generated/c/org_lwjgl_system_JNI.c
+    ${LWJGL_CORE}/src/generated/c/org_lwjgl_system_MemoryAccessJNI.c
+    ${LWJGL_CORE}/src/generated/c/org_lwjgl_system_jni_JNINativeInterface.c
+    ${LWJGL_CORE}/src/generated/c/org_lwjgl_system_libc_LibCErrno.c
+    ${LWJGL_CORE}/src/generated/c/org_lwjgl_system_libc_LibCLocale.c
+    ${LWJGL_CORE}/src/generated/c/org_lwjgl_system_libc_LibCStdio.c
+    ${LWJGL_CORE}/src/generated/c/org_lwjgl_system_libc_LibCStdlib.c
+    ${LWJGL_CORE}/src/generated/c/org_lwjgl_system_libc_LibCString.c
+    ${LWJGL_CORE}/src/generated/c/linux/org_lwjgl_system_linux_DynamicLinkLoader.c
+)
+target_include_directories(lwjgl PRIVATE
+    ${LWJGL_CORE}/src/main/c
+    ${LWJGL_CORE}/src/main/c/linux
+)
+target_compile_definitions(lwjgl PRIVATE LWJGL_LINUX)
+target_compile_features(lwjgl PRIVATE c_std_11)
+target_compile_options(lwjgl PRIVATE -O2 -fPIC -fno-strict-aliasing -Wno-unused-parameter)
+target_link_libraries(lwjgl PRIVATE dl log m)
+set_target_properties(lwjgl PROPERTIES OUTPUT_NAME "lwjgl" C_VISIBILITY_PRESET default)
