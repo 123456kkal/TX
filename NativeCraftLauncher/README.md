@@ -19,7 +19,7 @@ Independent Android launcher and Minecraft Java runtime for ARM64 devices.
 ## Not yet complete
 This is not yet a playable Minecraft build. The OpenJDK 25 Android runtime, Minecraft 26.3 version/library/asset installer, LWJGL Java classpath integration, full LWJGL native coverage, RenderPearl compatibility validation, authentication, and multitouch virtual-control overlay remain to be completed and tested.
 
-The SDL/GLES activity is an integration test, not a claim that Minecraft has launched. A successful GL shim call does not prove RenderPearl compatibility.
+The SDL/GLES activity is an integration test, not a claim that Minecraft has launched. CI validates the ARM64 native libraries before packaging the debug APK. A successful GL shim call does not prove RenderPearl compatibility.
 
 ## Build
 Requires JDK 17, Android SDK 35, NDK 27.2.12479018 and CMake 3.22.1.
