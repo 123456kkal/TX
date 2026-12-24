@@ -1,6 +1,5 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
-#include <GLES3/gl32.h>
 #include <android/log.h>
 #include <dlfcn.h>
 #include <stdio.h>
@@ -12,6 +11,9 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
 
 typedef const unsigned char *(*gl_get_string_fn)(unsigned int);
+typedef void (*gl_viewport_fn)(int, int, int, int);
+typedef void (*gl_clear_color_fn)(float, float, float, float);
+typedef void (*gl_clear_fn)(unsigned int);
 
 static void set_game_environment(const char *gl_library, const char *files_dir) {
     char state_dir[1024], status_path[1200], log_path[1200];
@@ -75,8 +77,11 @@ int SDL_main(int argc, char **argv) {
     }
 
     gl_get_string_fn get_string = (gl_get_string_fn)SDL_GL_GetProcAddress("glGetString");
-    if (get_string == NULL) {
-        LOGE("SDL_GL_GetProcAddress(glGetString) failed: %s", SDL_GetError());
+    gl_viewport_fn viewport = (gl_viewport_fn)SDL_GL_GetProcAddress("glViewport");
+    gl_clear_color_fn clear_color = (gl_clear_color_fn)SDL_GL_GetProcAddress("glClearColor");
+    gl_clear_fn clear = (gl_clear_fn)SDL_GL_GetProcAddress("glClear");
+    if (get_string == NULL || viewport == NULL || clear_color == NULL || clear == NULL) {
+        LOGE("SDL could not resolve required GL shim exports: %s", SDL_GetError());
         SDL_GL_DestroyContext(context);
         SDL_DestroyWindow(window);
         SDL_Quit();
@@ -102,9 +107,9 @@ int SDL_main(int argc, char **argv) {
                 running = false;
             }
         }
-        glViewport(0, 0, 1280, 720);
-        glClearColor(0.025f, 0.045f, 0.075f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        viewport(0, 0, 1280, 720);
+        clear_color(0.025f, 0.045f, 0.075f, 1.0f);
+        clear(0x00004000u | 0x00000100u);
         SDL_GL_SwapWindow(window);
         SDL_Delay(16);
     }
