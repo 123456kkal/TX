@@ -1,0 +1,4 @@
+[submodule "NativeCraftLauncher/external/SDL"]
+    path = NativeCraftLauncher/external/SDL
+    url = https://github.com/libsdl-org/SDL.git
+    branch = release-3.4.14
