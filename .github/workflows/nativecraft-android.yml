@@ -2,7 +2,7 @@ name: NativeCraft Android CI
 on:
   push:
     branches: ["nativecraft-launcher"]
-    paths: ["NativeCraftLauncher/**"]
+    paths: ["NativeCraftLauncher/**", ".github/workflows/nativecraft-android.yml"]
   workflow_dispatch:
 concurrency:
   group: nativecraft-${{ github.ref }}
