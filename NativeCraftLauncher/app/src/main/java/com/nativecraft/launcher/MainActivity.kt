@@ -1,8 +1,10 @@
 package com.nativecraft.launcher
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -24,6 +26,12 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             addView(status, LinearLayout.LayoutParams(-1, -2))
+            addView(Button(this@MainActivity).apply {
+                text = "启动 SDL + 原生 GLES 测试"
+                setOnClickListener {
+                    startActivity(Intent(this@MainActivity, NativeCraftGameActivity::class.java))
+                }
+            }, LinearLayout.LayoutParams(-1, -2))
             addView(surface, LinearLayout.LayoutParams(-1, 0, 1f))
         }
         setContentView(root)
