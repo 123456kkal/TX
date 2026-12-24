@@ -2,3 +2,8 @@
     path = NativeCraftLauncher/external/SDL
     url = https://github.com/libsdl-org/SDL.git
     branch = release-3.4.14
+
+[submodule "NativeCraftLauncher/external/lwjgl3"]
+    path = NativeCraftLauncher/external/lwjgl3
+    url = https://github.com/LWJGL/lwjgl3.git
+    branch = 3.4.3
