@@ -14,6 +14,7 @@ typedef const unsigned char *(*gl_get_string_fn)(unsigned int);
 typedef void (*gl_viewport_fn)(int, int, int, int);
 typedef void (*gl_clear_color_fn)(float, float, float, float);
 typedef void (*gl_clear_fn)(unsigned int);
+typedef void (*gl_get_integer_v_fn)(unsigned int, int *);
 
 static void set_game_environment(const char *gl_library, const char *files_dir) {
     char state_dir[1024], status_path[1200], log_path[1200];
@@ -39,6 +40,9 @@ int SDL_main(int argc, char **argv) {
         return 10;
     }
     set_game_environment(gl_library, files_dir);
+    SDL_SetHint(SDL_HINT_OPENGL_LIBRARY, gl_library);
+    SDL_SetHint(SDL_HINT_EGL_LIBRARY, "libEGL.so");
+    SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_GAMEPAD)) {
         LOGE("SDL_Init failed: %s", SDL_GetError());
@@ -80,7 +84,8 @@ int SDL_main(int argc, char **argv) {
     gl_viewport_fn viewport = (gl_viewport_fn)SDL_GL_GetProcAddress("glViewport");
     gl_clear_color_fn clear_color = (gl_clear_color_fn)SDL_GL_GetProcAddress("glClearColor");
     gl_clear_fn clear = (gl_clear_fn)SDL_GL_GetProcAddress("glClear");
-    if (get_string == NULL || viewport == NULL || clear_color == NULL || clear == NULL) {
+    gl_get_integer_v_fn get_integer = (gl_get_integer_v_fn)SDL_GL_GetProcAddress("glGetIntegerv");
+    if (get_string == NULL || viewport == NULL || clear_color == NULL || clear == NULL || get_integer == NULL) {
         LOGE("SDL could not resolve required GL shim exports: %s", SDL_GetError());
         SDL_GL_DestroyContext(context);
         SDL_DestroyWindow(window);
@@ -95,9 +100,16 @@ int SDL_main(int argc, char **argv) {
          version ? version : "(null)", renderer ? renderer : "(null)", vendor ? vendor : "(null)");
 
     int major = 0, minor = 0;
-    SDL_GL_GetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, &major);
-    SDL_GL_GetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, &minor);
-    LOGI("SDL requested GLES 3.2; driver reports context attributes %d.%d", major, minor);
+    get_integer(0x821Bu, &major); /* GL_MAJOR_VERSION */
+    get_integer(0x821Cu, &minor); /* GL_MINOR_VERSION */
+    LOGI("Actual GL context: %d.%d; SDL requested GLES 3.2", major, minor);
+    if (major < 3 || (major == 3 && minor < 2)) {
+        LOGE("Refusing to continue: driver returned a context below GLES 3.2");
+        SDL_GL_DestroyContext(context);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 16;
+    }
 
     bool running = true;
     while (running) {
