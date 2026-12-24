@@ -14,7 +14,10 @@ Independent Android launcher and Minecraft Java runtime for ARM64 devices.
 3. SDL 3.4.14 Android source integration and SDL game-surface test host.
 4. Version-checked SDL Android hidden-context/visible-window sharing patch.
 5. LWJGL 3.4.3 Android ARM64 native build definitions for core, STB, OpenGL and VMA.
-6. CI step that builds a static ARM64 libffi for LWJGL 3.4.x callbacks and verifies each native library in the APK.
+6. LWJGL Java bindings for core, SDL, OpenGL, STB and VMA.
+7. Static ARM64 libffi build for LWJGL 3.4.x callbacks.
+8. SDL-to-LWJGL FunctionProvider bridge: on the SDL render thread, LWJGL resolves GL symbols through SDL_GL_GetProcAddress and attempts GL capability initialization against the current GLES context.
+9. JNI memory allocation smoke test and APK library-presence verification.
 
 ## Not yet complete
 This is not yet a playable Minecraft build. The OpenJDK 25 Android runtime, Minecraft 26.3 version/library/asset installer, exact Minecraft LWJGL Java artifact integration, runtime GL function-provider handshake, RenderPearl compatibility validation, authentication, and multitouch virtual-control overlay remain to be completed and tested.
