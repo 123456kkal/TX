@@ -76,7 +76,7 @@ set_target_properties(lwjgl PROPERTIES OUTPUT_NAME "lwjgl" C_VISIBILITY_PRESET d
 set(LWJGL_STB ${LWJGL_ROOT}/stb)
 file(GLOB LWJGL_STB_SOURCES CONFIGURE_DEPENDS ${LWJGL_STB}/src/generated/c/*.c)
 add_library(lwjgl_stb SHARED ${LWJGL_STB_SOURCES})
-target_include_directories(lwjgl_stb PRIVATE ${LWJGL_STB}/src/main/c)
+target_include_directories(lwjgl_stb PRIVATE ${LWJGL_STB}/src/main/c ${LWJGL_COMMON_INCLUDES})
 target_compile_definitions(lwjgl_stb PRIVATE LWJGL_LINUX LWJGL_arm64)
 target_compile_features(lwjgl_stb PRIVATE c_std_11)
 target_compile_options(lwjgl_stb PRIVATE -O2 -fPIC -Wno-unused-parameter)
@@ -89,7 +89,7 @@ set(LWJGL_OPENGL ${LWJGL_ROOT}/opengl)
 file(GLOB LWJGL_OPENGL_SOURCES CONFIGURE_DEPENDS ${LWJGL_OPENGL}/src/generated/c/*.c)
 list(FILTER LWJGL_OPENGL_SOURCES EXCLUDE REGEX "(_WGL|_GLX)[A-Za-z0-9_]*\\.c$|_opengl_(WGL|GLX)\\.c$")
 add_library(lwjgl_opengl SHARED ${LWJGL_OPENGL_SOURCES})
-target_include_directories(lwjgl_opengl PRIVATE ${LWJGL_OPENGL}/src/main/c)
+target_include_directories(lwjgl_opengl PRIVATE ${LWJGL_OPENGL}/src/main/c ${LWJGL_COMMON_INCLUDES})
 target_compile_definitions(lwjgl_opengl PRIVATE LWJGL_LINUX LWJGL_arm64)
 target_compile_features(lwjgl_opengl PRIVATE c_std_11)
 target_compile_options(lwjgl_opengl PRIVATE -O2 -fPIC -Wno-unused-parameter)
@@ -105,6 +105,7 @@ add_library(lwjgl_vma SHARED ${LWJGL_VMA_SOURCES})
 target_include_directories(lwjgl_vma PRIVATE
     ${LWJGL_VMA}/src/main/c
     ${LWJGL_VULKAN}/src/main/c
+    ${LWJGL_COMMON_INCLUDES}
 )
 target_compile_definitions(lwjgl_vma PRIVATE LWJGL_LINUX LWJGL_arm64)
 target_compile_features(lwjgl_vma PRIVATE cxx_std_17)
