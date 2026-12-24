@@ -12,6 +12,7 @@ import javax.microedition.khronos.opengles.GL10
 
 /** Requests an actual EGL OpenGL ES 3.2 context. No fallback context is accepted. */
 class StrictGlesSurface(context: Context, private val report: (String) -> Unit) : GLSurfaceView(context) {
+    private val appContext = context.applicationContext
     init {
         setEGLConfigChooser(StrictConfigChooser())
         setEGLContextFactory(StrictContextFactory())
@@ -30,8 +31,17 @@ class StrictGlesSurface(context: Context, private val report: (String) -> Unit) 
                 } else {
                     "Rejected: actual context is below GLES 3.2\n$version"
                 }
-                Log.i("NativeCraftGLES", message)
-                report(message)
+                val shimResult = try {
+                    NativeGlesProbe.probe(
+                        appContext.applicationInfo.nativeLibraryDir + "/libgl_gles.so",
+                        appContext.filesDir.absolutePath
+                    )
+                } catch (t: Throwable) {
+                    "Native GL shim probe failed: ${t.javaClass.simpleName}: ${t.message}"
+                }
+                val combined = "$message\\n\\n$shimResult"
+                Log.i("NativeCraftGLES", combined)
+                report(combined)
             }
             override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
                 GLES32.glViewport(0, 0, width, height)
