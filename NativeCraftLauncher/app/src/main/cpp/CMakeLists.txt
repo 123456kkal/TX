@@ -112,3 +112,17 @@ target_compile_features(lwjgl_vma PRIVATE cxx_std_17)
 target_compile_options(lwjgl_vma PRIVATE -O2 -fPIC -Wno-unused-parameter)
 target_link_libraries(lwjgl_vma PRIVATE dl log m)
 set_target_properties(lwjgl_vma PROPERTIES OUTPUT_NAME "lwjgl_vma" CXX_VISIBILITY_PRESET default)
+
+# SPNG is the PNG codec used by LWJGL 3.4.3; source and JNI glue are in LWJGL.
+set(LWJGL_SPNG ${LWJGL_ROOT}/spng)
+add_library(lwjgl_spng SHARED
+    ${LWJGL_SPNG}/src/main/c/spng.c
+    ${LWJGL_SPNG}/src/generated/c/org_lwjgl_util_spng_LibSPNG.c
+    ${LWJGL_SPNG}/src/generated/c/org_lwjgl_util_spng_SPNG.c
+)
+target_include_directories(lwjgl_spng PRIVATE ${LWJGL_SPNG}/src/main/c ${LWJGL_COMMON_INCLUDES})
+target_compile_definitions(lwjgl_spng PRIVATE LWJGL_LINUX LWJGL_arm64)
+target_compile_features(lwjgl_spng PRIVATE c_std_11)
+target_compile_options(lwjgl_spng PRIVATE -O2 -fPIC -Wno-unused-parameter)
+target_link_libraries(lwjgl_spng PRIVATE z dl log m)
+set_target_properties(lwjgl_spng PROPERTIES OUTPUT_NAME "lwjgl_spng" C_VISIBILITY_PRESET default)
