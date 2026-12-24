@@ -11,7 +11,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "0.4.1-lwjgl-smoke"
+        versionName = "0.5.0-lwjgl-full"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     externalNativeBuild {
@@ -41,4 +41,11 @@ dependencies {
     implementation("org.lwjgl:lwjgl-opengl:3.4.3")
     implementation("org.lwjgl:lwjgl-stb:3.4.3")
     implementation("org.lwjgl:lwjgl-vma:3.4.3")
+    implementation("org.lwjgl:lwjgl-freetype:3.4.3")
+    implementation("org.lwjgl:lwjgl-jemalloc:3.4.3")
+    implementation("org.lwjgl:lwjgl-openal:3.4.3")
+    implementation("org.lwjgl:lwjgl-shaderc:3.4.3")
+    implementation("org.lwjgl:lwjgl-spng:3.4.3")
+    implementation("org.lwjgl:lwjgl-spvc:3.4.3")
+    implementation("org.lwjgl:lwjgl-vulkan:3.4.3")
 }
