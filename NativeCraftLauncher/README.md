@@ -1,24 +1,43 @@
 # NativeCraft Launcher
 
-Independent Android launcher and Minecraft Java GLES runtime project.
+Independent Android launcher and Minecraft Java runtime for ARM64 devices.
 
-**Priority:** make Minecraft 26.3 rendering work on ARM64 Android with a real OpenGL ES 3.2 context first; build the launcher UI and installation workflow around that runtime second.
+## Target
+- Minecraft Java Edition 26.3, vanilla first (Fabric is deliberately deferred).
+- Android ARM64 / Mali devices.
+- SDL 3.4.14, LWJGL 3.4.3, EGL and a strict OpenGL ES 3.2 context.
+- No GL4ES or MobileGlues fallback. If exact ES 3.2 cannot be created, report failure.
 
-## Current state
-This source milestone contains an independently buildable Android application skeleton and a strict EGL ES 3.2 context probe. It does **not** yet launch Minecraft. Java runtime, LWJGL GLES bindings, Minecraft renderer adaptation, Fabric installation, authentication, game downloads and virtual-control injection remain subsequent implementation work.
+## Implemented source milestones
+1. Independent Android application shell and strict EGL ES 3.2 context request.
+2. GLES-Mod native GL compatibility backend imported under LGPL-3.0-or-later. It exports the desktop GL entrypoints expected by LWJGL and converts desktop GLSL toward GLSL ES 3.20.
+3. JNI smoke-test bridge that loads `libgl_gles.so` while an EGL context is current and queries GL strings through the shim.
+4. SDL 3.4.14 pinned as a source submodule, with official SDL Android Java glue compiled into the app.
+5. SDL game-surface test activity. It requests an ES 3.2 context, sets `SDL_OPENGL_LIBRARY` to the GLES shim and resolves GL calls through SDL's GL function provider.
+6. LWJGL 3.4.3 source pinned as a submodule; CMake now builds an Android ARM64 `liblwjgl.so` core JNI library.
 
-The app deliberately fails the graphics probe if the driver cannot provide ES 3.2. It does not silently downgrade to ES 3.0, GL4ES or MobileGlues.
+## Not yet complete
+This is not yet a playable Minecraft build. The OpenJDK 25 Android runtime, Minecraft 26.3 version/library/asset installer, LWJGL Java classpath integration, full LWJGL native coverage, RenderPearl compatibility validation, authentication, and multitouch virtual-control overlay remain to be completed and tested.
+
+The SDL/GLES activity is an integration test, not a claim that Minecraft has launched. A successful GL shim call does not prove RenderPearl compatibility.
 
 ## Build
-Open this directory in Android Studio or run `gradle :app:assembleDebug`.
+Requires JDK 17, Android SDK 35, NDK 27.2.12479018 and CMake 3.22.1.
 
-Requires JDK 17 and Android SDK 35. CI builds the debug APK and uploads it as an artifact.
+```bash
+gradle :app:assembleDebug
+```
 
-## Architecture targets
-- `app`: Android shell, EGL surface and diagnostics.
-- `runtime`: ARM64 Java runtime lifecycle and process environment (planned).
-- `lwjgl-gles`: GLES function provider / LWJGL bridge (planned).
-- `minecraft-bridge`: Minecraft 26.3 renderer adaptation (planned).
-- `controls`: multitouch virtual keyboard/mouse/controller injection (planned).
+The Git submodules must be checked out recursively. CI builds an ARM64 debug APK and checks that SDL3, LWJGL core, the GLES shim, and the SDL test host are packaged.
 
-An ES 3.2 EGL context and successful clear call prove only that the device can create and use that context. They do not prove Minecraft, LWJGL or Fabric compatibility.
+## Source layout
+- `app`: Android shell, EGL probe, SDL activity and status UI.
+- `native/`: GLES compatibility backend.
+- `app/src/main/cpp/`: Android NDK build, LWJGL core and SDL test host.
+- `external/SDL`: SDL 3.4.14.
+- `external/lwjgl3`: LWJGL 3.4.3.
+
+## Third-party licensing
+- GLES-Mod: LGPL-3.0-or-later; see `THIRD-PARTY/GLES-Mod-LICENSE`.
+- SDL: zlib license; see the pinned SDL submodule.
+- LWJGL: BSD 3-Clause; see `THIRD-PARTY/LWJGL-LICENSE.md`.
