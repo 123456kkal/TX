@@ -27,6 +27,8 @@ jobs:
           packages: platform-tools
       - name: Install Android SDK and NDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Patch SDL Android hidden-context window support
+        run: python patches/patch_sdl_android.py external/SDL
       - name: Build ARM64 debug APK
         run: gradle :app:assembleDebug --stacktrace
       - name: Verify native libraries are packaged
