@@ -1,0 +1,34 @@
+package com.nativecraft.launcher
+
+import android.app.Activity
+import android.os.Bundle
+import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.TextView
+
+class MainActivity : Activity() {
+    private lateinit var status: TextView
+    private lateinit var surface: StrictGlesSurface
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        status = TextView(this).apply {
+            text = "正在检测原生 OpenGL ES 3.2…"
+            textSize = 16f
+            setPadding(24, 18, 24, 18)
+        }
+        surface = StrictGlesSurface(this) { result ->
+            runOnUiThread { status.text = result }
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            addView(status, LinearLayout.LayoutParams(-1, -2))
+            addView(surface, LinearLayout.LayoutParams(-1, 0, 1f))
+        }
+        setContentView(root)
+    }
+
+    override fun onResume() { super.onResume(); surface.onResume() }
+    override fun onPause() { surface.onPause(); super.onPause() }
+}
